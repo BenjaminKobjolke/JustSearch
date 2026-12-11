@@ -32,7 +32,9 @@ No dependencies beyond fman.
 | Folder | Where to search. Opens on the pane's folder. |
 | Text in files | Only files that contain this text, read with the chosen encoding. Case-sensitive unless `Ignore case` is checked (off by default). |
 
-Results appear while the search runs; `Stop` ends it. `Enter` or a double click on
+Results appear while the search runs; `Stop` ends it. Folders are searched level by
+level: first the current folder, then the first level of every subfolder, and so on,
+so near hits come first. `Enter` or a double click on
 a result opens its folder in the pane with the cursor on it. When a search with hits
 ends, the hits are listed flat in the pane and the window closes. With no hits, the
 window stays open.

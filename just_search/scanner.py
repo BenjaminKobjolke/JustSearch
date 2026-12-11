@@ -3,7 +3,7 @@
 No fman import, so test_just_search.py can run with plain Python.
 """
 import os
-from collections import namedtuple
+from collections import deque, namedtuple
 from dataclasses import dataclass
 from typing import FrozenSet, Optional
 
@@ -54,28 +54,34 @@ def search(root, options, stop, on_scanned=None):
         yield hit
 
 
-def _scan_dir(folder, rel_folder, depth, options, stop):
-    try:
-        entries = os.scandir(folder)
-    except OSError:
-        return
-    with entries:
-        for entry in entries:
-            if stop():
-                return
-            try:
-                # follow_symlinks=False guards against junction/symlink cycles
-                is_dir = entry.is_dir(follow_symlinks=False)
-            except OSError:
-                continue
-            rel_path = os.path.join(rel_folder, entry.name)
-            if not is_dir:
-                if options.kind != KIND_FOLDERS:
-                    yield Hit(entry.path, rel_path, False)
-                continue
-            if entry.name.lower() in options.excluded:
-                continue
-            if options.kind != KIND_FILES:
-                yield Hit(entry.path, rel_path, True)
-            if options.max_depth is None or depth < options.max_depth:
-                yield from _scan_dir(entry.path, rel_path, depth + 1, options, stop)
+def _scan_dir(root, rel_root, root_depth, options, stop):
+    # Level by level, not depth-first: every entry of one level is yielded
+    # before the next level starts, so the near hits show up first instead
+    # of after the first subfolder's whole tree.
+    folders = deque([(root, rel_root, root_depth)])
+    while folders:
+        folder, rel_folder, depth = folders.popleft()
+        try:
+            entries = os.scandir(folder)
+        except OSError:
+            continue
+        with entries:
+            for entry in entries:
+                if stop():
+                    return
+                try:
+                    # follow_symlinks=False guards against junction/symlink cycles
+                    is_dir = entry.is_dir(follow_symlinks=False)
+                except OSError:
+                    continue
+                rel_path = os.path.join(rel_folder, entry.name)
+                if not is_dir:
+                    if options.kind != KIND_FOLDERS:
+                        yield Hit(entry.path, rel_path, False)
+                    continue
+                if entry.name.lower() in options.excluded:
+                    continue
+                if options.kind != KIND_FILES:
+                    yield Hit(entry.path, rel_path, True)
+                if options.max_depth is None or depth < options.max_depth:
+                    folders.append((entry.path, rel_path, depth + 1))

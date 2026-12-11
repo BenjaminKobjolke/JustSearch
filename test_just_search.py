@@ -95,6 +95,14 @@ def test_scan_depth_kind_and_excluded(root):
     assert 'invoices 2026' not in files and 'notes.txt' in files
 
 
+def test_scan_breadth_first(root):
+    # 'invoices 2026' is listed before notes.txt, so a depth-first walk would
+    # yield its deep/ entries first; level by level must not.
+    hits = scan(root, SearchOptions(excluded=frozenset(['.git'])), _never)
+    depths = [hit.rel_path.count(os.sep) for hit in hits]
+    assert depths == sorted(depths), depths
+
+
 def test_search(root):
     options = SearchOptions(
         query='2026', excluded=frozenset(['.git'])
@@ -144,6 +152,7 @@ def main():
     with tempfile.TemporaryDirectory() as root:
         _make_tree(root)
         test_scan_depth_kind_and_excluded(root)
+        test_scan_breadth_first(root)
         test_search(root)
         test_file_contains(root)
     print('All JustSearch checks passed.')
