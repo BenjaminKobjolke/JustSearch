@@ -1,10 +1,10 @@
 {
   "analysis_commands": [
     "ruff check .",
-    "tools\\analyze_changed_and_new_files.bat",
-    "tools\\analyze_code.bat"
+    "tools\\analyze_changed_and_new_files.bat"
   ],
   "analysis_command_kinds": {
+    "ruff check .": "test",
     "tools\\analyze_changed_and_new_files.bat": "code_quality"
   },
   "analysis_commands_seen": {
@@ -24,9 +24,6 @@
     },
     "tools\\analyze_changed_and_new_files.bat": {
       "code_quality": "green"
-    },
-    "tools\\analyze_code.bat": {
-      "code_quality": "green"
     }
   },
   "files": {
@@ -38,5 +35,6 @@
     "analyze_code_config.bat",
     "analyze_code_config.example.bat",
     "graphify_update.bat"
-  ]
+  ],
+  "project_id": 12358
 }
